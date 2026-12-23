@@ -14,8 +14,6 @@ use ThinkDigital\ContaoAutoBackup\Sync\Synchronizer;
  */
 class SystemMessagesListener
 {
-    private const MAX_AGE = 259200;
-
     private ConnectionStore $connections;
 
     private Synchronizer $synchronizer;
@@ -32,10 +30,9 @@ class SystemMessagesListener
             return '';
         }
 
-        $status = $this->synchronizer->getStatus();
         $foreign = $this->connections->isForeign();
 
-        if (!$foreign && (null === $this->connections->get() || 'failed' !== ($status['phase'] ?? null) && ($status['last'] ?? $status['started'] ?? 0) > time() - self::MAX_AGE)) {
+        if (!$foreign && (null === $this->connections->get() || !$this->synchronizer->isOverdue())) {
             return '';
         }
 

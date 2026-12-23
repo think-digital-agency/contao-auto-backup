@@ -1,10 +1,12 @@
+{% if messages %}
 {{ messages|raw }}
+{% else %}
+<div class="tl_message"><p class="tl_{{ notice.type }}">{{ notice.text }}</p></div>
+{% endif %}
+{% if installed %}
 <div class="tl_formbody_edit auto-backup">
     <div class="tl_tbox cf">
-        {% if not installed %}
-            <p class="tl_error">{{ lang.update_database }}</p>
-        {% elseif connection %}
-            {% if error %}<p class="tl_error">{{ error }}</p>{% endif %}
+        {% if connection %}
             {% if running %}
                 <auto-backup-progress data-token="{{ token }}">
                     <progress max="100" value="{{ progress.percent }}" aria-label="{{ lang.headline }}"></progress>
@@ -18,7 +20,7 @@
                 <dt>{{ lang.folder }}</dt><dd>{{ lang.folder_value|format(connection.folder) }}</dd>
             </dl>
             {% if skipped and not running %}
-                <p class="tl_info">{{ lang.skipped }}</p>
+                <p>{{ lang.skipped }}</p>
                 <ul class="auto-backup__skipped">{% for file in skipped|slice(0, 50) %}<li>{{ file }}</li>{% endfor %}</ul>
             {% endif %}
             <div class="auto-backup__actions">
@@ -34,7 +36,6 @@
                 </form>
             </div>
         {% else %}
-            {% if foreign %}<p class="tl_error">{{ lang.foreign }}</p>{% endif %}
             <p>{{ lang.intro }}</p>
             <form method="post" id="auto-backup-connect" data-turbo="false">
                 <input type="hidden" name="REQUEST_TOKEN" value="{{ token }}">
@@ -62,3 +63,4 @@
         {% endif %}
     </div>
 </div>
+{% endif %}

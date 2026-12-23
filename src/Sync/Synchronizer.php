@@ -30,6 +30,9 @@ class Synchronizer
 
     private const MAX_ATTEMPTS = 12;
 
+    /** Three days */
+    private const MAX_AGE = 259200;
+
     private ConnectionStore $connections;
 
     private StateStore $states;
@@ -84,6 +87,16 @@ class Synchronizer
     public function isRunning(): bool
     {
         return !\in_array($this->getStatus()['phase'] ?? 'idle', ['idle', 'failed'], true);
+    }
+
+    /**
+     * Whether the last backup failed or is too old.
+     */
+    public function isOverdue(): bool
+    {
+        $status = $this->getStatus();
+
+        return 'failed' === ($status['phase'] ?? null) || ($status['last'] ?? $status['started'] ?? 0) < time() - self::MAX_AGE;
     }
 
     public function getStatus(): array

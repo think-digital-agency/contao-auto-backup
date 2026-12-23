@@ -84,12 +84,11 @@ class DropboxModule
             'token' => $container->get('contao.csrf.token_manager')->getDefaultTokenValue(),
             'installed' => $this->connections->isInstalled(),
             'connection' => $connection,
-            'foreign' => $this->connections->isForeign(),
+            'notice' => $this->getNotice($connection, $status),
             'hasAppKey' => $this->dropbox->hasDefaultAppKey(),
             'running' => $this->synchronizer->isRunning(),
             'progress' => $this->getProgress($status),
             'last' => empty($status['last']) ? null : Date::parse(Config::get('datimFormat'), $status['last']),
-            'error' => 'failed' === ($status['phase'] ?? null) ? $this->getErrorText($status) : null,
             'skipped' => $status['skipped'] ?? [],
         ]);
     }
@@ -205,6 +204,40 @@ class DropboxModule
         }
 
         return ['percent' => $percent, 'text' => $text];
+    }
+
+    /**
+     * Always tells at the top of the page whether the backup works.
+     *
+     * @return array{type: string, text: string}
+     */
+    private function getNotice(?Connection $connection, array $status): array
+    {
+        if (!$this->connections->isInstalled()) {
+            return ['type' => 'error', 'text' => $this->lang['update_database']];
+        }
+
+        if (null === $connection) {
+            return $this->connections->isForeign() ? ['type' => 'error', 'text' => $this->lang['foreign']] : ['type' => 'info', 'text' => $this->lang['status_disconnected']];
+        }
+
+        if ('failed' === ($status['phase'] ?? null)) {
+            return ['type' => 'error', 'text' => $this->getErrorText($status)];
+        }
+
+        if ($this->synchronizer->isOverdue()) {
+            return ['type' => 'error', 'text' => $this->lang['status_overdue']];
+        }
+
+        if ($this->synchronizer->isRunning()) {
+            return ['type' => 'info', 'text' => $this->lang['status_running']];
+        }
+
+        if (!empty($status['skipped'])) {
+            return ['type' => 'info', 'text' => $this->lang['status_skipped']];
+        }
+
+        return ['type' => 'confirm', 'text' => $this->lang['status_connected']];
     }
 
     private function getErrorText(array $status): string
