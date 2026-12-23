@@ -71,8 +71,22 @@ class StateStore
 
     private function createFolder(): void
     {
-        if (!is_dir($this->folder)) {
-            @mkdir($this->folder, 0777, true);
+        self::createPrivateFolder($this->folder);
+    }
+
+    /**
+     * Other users of the same server must not see which files the website has.
+     */
+    public static function createPrivateFolder(string $folder): void
+    {
+        if (!is_dir($folder)) {
+            @mkdir($folder, 0770, true);
+        }
+
+        $permissions = (int) @fileperms($folder);
+
+        if ($permissions & 0007) {
+            @chmod($folder, $permissions & 0770);
         }
     }
 }

@@ -44,8 +44,9 @@ Kein Cronjob. Keine Konfigurationsdatei. Einfach jeden Tag ein Backup.
 
 - **Deine Daten bleiben bei dir** — die Backups gehen direkt von deiner Website in deine Dropbox, ohne Umweg über andere Server. Auch wir haben keinen Zugriff darauf.
 - **Nur so viele Rechte wie nötig** — die Erweiterung arbeitet ausschließlich in ihrem eigenen Dropbox-Ordner. Ein Leserecht für Dateiinhalte fordert sie gar nicht erst an.
-- **Verschlüsselter Zugang** — die Verbindung wird mit AES-256 verschlüsselt gespeichert und gilt nur für diese eine Installation. Dein Dropbox-Passwort bekommt Contao nie zu sehen.
+- **Verschlüsselter Zugang** — die Verbindung wird mit AES-256 verschlüsselt gespeichert und gilt nur für diese eine Installation. Ein Teil des Schlüssels bleibt immer auf dem Server und ist in keinem Backup enthalten. Dein Dropbox-Passwort bekommt Contao nie zu sehen.
 - **Schutz vor Verwechslung** — kopierst du die Website, etwa für ein Testsystem, bleibt das Backup des Originals unberührt.
+- **Sauberer Abschied** — gibst du eine Website ab, entzieht „Verbindung trennen“ ihr den Zugriff auf deine Dropbox.
 - **Nur für Administratoren** — kein anderer Benutzer kann die Verbindung sehen oder ändern.
 
 Für Websites mit besonders sensiblen Daten kannst du zusätzlich eine [eigene Dropbox-App](#eigene-dropbox-app) verwenden. So liegen ihre Backups vollständig getrennt von allen anderen.

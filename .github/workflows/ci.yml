@@ -21,8 +21,10 @@ jobs:
           - { contao: '5.7.*', php: '8.3' }
           - { contao: '6.0.*', php: '8.4' }
     steps:
-      - uses: actions/checkout@v4
-      - uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # v2
         with:
           php-version: ${{ matrix.php }}
           extensions: gd, intl, pdo_mysql, zip

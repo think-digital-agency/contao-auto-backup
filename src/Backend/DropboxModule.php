@@ -80,6 +80,12 @@ class DropboxModule
             $session->set(self::VERIFIER, DropboxClient::createVerifier());
         }
 
+        try {
+            $this->connections->upgrade();
+        } catch (\RuntimeException $exception) {
+            // The folder is not writable, the connection still works
+        }
+
         $connection = $this->connections->get();
         $status = $this->synchronizer->getStatus();
 
@@ -114,7 +120,15 @@ class DropboxModule
         $session = $request->getSession();
         $appKey = trim((string) $request->request->get('app_key'));
 
+        if (!$session->has(self::VERIFIER)) {
+            $session->set(self::VERIFIER, DropboxClient::createVerifier());
+        }
+
         try {
+            if (!preg_match('/^[a-z0-9]{0,64}$/iD', $appKey)) {
+                throw new \RuntimeException($this->lang['app_key_invalid']);
+            }
+
             if ('authorize' === $action) {
                 throw new ResponseException(new RedirectResponse($this->dropbox->getAuthorizeUrl($appKey, $session->get(self::VERIFIER))));
             }
@@ -128,8 +142,11 @@ class DropboxModule
             } elseif ('email' === $action) {
                 $this->saveEmail(trim((string) $request->request->get('email')));
             } elseif ('disconnect' === $action) {
-                $this->disconnect();
-                Message::addConfirmation($this->lang['disconnected']);
+                if ($this->disconnect()) {
+                    Message::addConfirmation($this->lang['disconnected']);
+                } else {
+                    Message::addError($this->lang['disconnected_only_here']);
+                }
             }
         } catch (DropboxException $exception) {
             Message::addError(DropboxException::AUTH === $exception->getType() ? $this->lang['code_invalid'] : htmlspecialchars($exception->getMessage()));
@@ -193,26 +210,34 @@ class DropboxModule
         if ('' === $email) {
             Message::addInfo($this->lang['email_off']);
         } elseif ($this->alerts->sendTest()) {
-            Message::addConfirmation(sprintf($this->lang['email_saved'], $email));
+            Message::addConfirmation(sprintf($this->lang['email_saved'], htmlspecialchars($email)));
         } else {
             Message::addError($this->lang['email_failed']);
         }
     }
 
-    private function disconnect(): void
+    /**
+     * @return bool False if Dropbox could not be told to withdraw the access
+     */
+    private function disconnect(): bool
     {
+        $revoked = true;
+
         if ($connection = $this->connections->get()) {
             try {
                 $this->dropbox->authenticate($connection->appKey, $connection->token);
                 $this->dropbox->revoke();
             } catch (DropboxException $exception) {
-                // Already revoked or not reachable, remove the connection anyway
+                // Remove the connection anyway
+                $revoked = DropboxException::AUTH === $exception->getType();
             }
         }
 
         $this->connections->remove();
         $this->synchronizer->reset();
         $this->alerts->reset();
+
+        return $revoked;
     }
 
     private function getProgress(array $status): array

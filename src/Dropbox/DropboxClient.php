@@ -41,7 +41,7 @@ class DropboxClient
         $this->webUrl = $webUrl;
         $this->apiUrl = $apiUrl;
         $this->contentUrl = $contentUrl;
-        $this->http = $http ?? HttpClient::create(['timeout' => 25, 'max_duration' => 120]);
+        $this->http = $http ?? HttpClient::create(['timeout' => 25, 'max_duration' => 120, 'max_redirects' => 0]);
     }
 
     public function hasDefaultAppKey(): bool
