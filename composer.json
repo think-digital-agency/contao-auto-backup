@@ -48,7 +48,8 @@
         }
     },
     "extra": {
-        "contao-manager-plugin": "ThinkDigital\\ContaoAutoBackup\\ContaoManager\\Plugin"
+        "contao-manager-plugin": "ThinkDigital\\ContaoAutoBackup\\ContaoManager\\Plugin",
+        "logo": "docs/app-icon.png"
     },
     "scripts": {
         "test": "phpunit"

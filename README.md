@@ -1,6 +1,8 @@
 # Contao Auto Backup
 
-[![License](https://img.shields.io/packagist/l/think-digital-agency/contao-auto-backup.svg)](LICENSE)
+[![Packagist](https://img.shields.io/packagist/v/think-digital-agency/contao-auto-backup.svg)](https://packagist.org/packages/think-digital-agency/contao-auto-backup)
+[![Downloads](https://img.shields.io/packagist/dt/think-digital-agency/contao-auto-backup.svg)](https://packagist.org/packages/think-digital-agency/contao-auto-backup)
+[![License](https://img.shields.io/packagist/l/think-digital-agency/contao-auto-backup.svg?label=license)](LICENSE)
 
 **[English]** Creates a daily database backup using Contao's built-in backup
 manager. Install it and you are done: no configuration, no server cron job, no
