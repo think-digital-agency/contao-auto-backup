@@ -101,6 +101,8 @@ contao:
 php vendor/bin/contao-console contao:backup:restore backup__20261223000200.sql.gz
 ```
 
+Aus der Dropbox: siehe [Anleitung](docs/restore.md).
+
 ## Lizenz
 
 LGPL-3.0-or-later
