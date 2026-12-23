@@ -21,7 +21,7 @@ Für einzelne Dateien genügt es, sie aus `aktuell/` oder `archiv/` zurückzukop
 
 ## 3. Datenbank einspielen
 
-Der Dump liegt in `var/backups`. **Achtung:** Das überschreibt die Datenbank.
+Der Dump liegt in `var/backups`. Der Befehl ersetzt die aktuelle Datenbank vollständig durch den Stand aus dem Backup.
 
     php vendor/bin/contao-console contao:backup:restore backup__<Zeit>.sql.gz
 

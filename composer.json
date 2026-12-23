@@ -1,7 +1,7 @@
 {
     "name": "think-digital-agency/contao-auto-backup",
     "type": "contao-bundle",
-    "description": "Contao Auto Backup — creates a daily database backup without any configuration and optionally saves it together with all files to your Dropbox. No server cron job, no external PHP process. Contao 4.13, 5 and 6.",
+    "description": "Contao Auto Backup — automatic daily backups for Contao. Saves the database right after installation and, once connected, all files to your own Dropbox. No configuration, no server cron job. Contao 4.13, 5 and 6.",
     "keywords": [
         "contao",
         "contao-bundle",
