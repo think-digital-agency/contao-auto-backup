@@ -2,7 +2,7 @@
 
 use Contao\DC_Table;
 
-$GLOBALS['TL_DCA']['tl_auto_backup'] = [
+$GLOBALS['TL_DCA']['tl_tda_auto_backup'] = [
     'config' => [
         'dataContainer' => DC_Table::class,
         'closed' => true,

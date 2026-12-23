@@ -14,6 +14,7 @@ use Contao\System;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
+use ThinkDigital\ContaoAutoBackup\Cron\BackupCron;
 use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxClient;
 use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxException;
 use ThinkDigital\ContaoAutoBackup\Storage\Connection;
@@ -118,7 +119,7 @@ class DropboxModule
                 $session->remove(self::VERIFIER);
                 Message::addConfirmation($this->lang['connected_now']);
             } elseif ('start' === $action) {
-                $this->synchronizer->start();
+                $this->backup();
             } elseif ('disconnect' === $action) {
                 $this->disconnect();
                 Message::addConfirmation($this->lang['disconnected']);
@@ -156,7 +157,17 @@ class DropboxModule
         $this->connections->save(new Connection($appKey, $token, $account, $folder));
         $this->states->write('folder', ['installation' => $installation, 'folder' => $folder]);
         $this->synchronizer->reset();
-        $this->synchronizer->start();
+        $this->backup();
+    }
+
+    /**
+     * Includes the changes in the database since the last daily dump.
+     */
+    private function backup(): void
+    {
+        if (!System::getContainer()->get(BackupCron::class)->backup()) {
+            Message::addError($this->lang['dump_failed']);
+        }
     }
 
     private function disconnect(): void

@@ -62,6 +62,8 @@ Mehrere Websites passen in ein Konto, jede bekommt einen Ordner mit ihrer Domain
   `kunde.de_2026-12-23_16-08-00/`. Überschrieben wird nichts.
 - **Ablauf:** Das erste Backup lädt alles hoch, danach nur noch Änderungen. Es
   läuft in kurzen Schritten und macht nach einer Unterbrechung weiter.
+- **Jetzt sichern:** Der Knopf im Backend sichert sofort, auch die Datenbank mit
+  allen Änderungen seit dem letzten Dump.
 - **Kontrolle:** Fehler stehen im System-Log und auf der Startseite des Backends.
 
 ### Sicherheit
@@ -77,7 +79,7 @@ Mehrere Websites passen in ein Konto, jede bekommt einen Ordner mit ihrer Domain
   Websites hilft eine eigene Dropbox-App: auf
   [dropbox.com/developers/apps](https://www.dropbox.com/developers/apps) mit
   „App folder“ anlegen, `files.metadata.read` und `files.content.write`
-  aktivieren und den App key beim Verbinden unter „Eigene Dropbox-App“ eintragen.
+  aktivieren und den App Key beim Verbinden unter „Eigene Dropbox-App“ eintragen.
 
 ## Einstellungen (optional)
 

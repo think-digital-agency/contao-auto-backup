@@ -30,6 +30,16 @@ class BackupCron
 
     public function __invoke(): void
     {
+        $this->backup();
+    }
+
+    /**
+     * Saves the database and then starts the Dropbox backup.
+     *
+     * @return bool False if the database could not be saved
+     */
+    public function backup(): bool
+    {
         // Keep going if the visitor disconnects or the dump takes longer
         ignore_user_abort(true);
 
@@ -45,11 +55,13 @@ class BackupCron
             $this->log('error', 'Database backup failed: '.$exception->getMessage(), 'ERROR');
             $this->startSync();
 
-            return;
+            return false;
         }
 
         $this->log('info', 'Database backup created: '.$config->getBackup()->getFilename(), 'CRON');
         $this->startSync();
+
+        return true;
     }
 
     /**

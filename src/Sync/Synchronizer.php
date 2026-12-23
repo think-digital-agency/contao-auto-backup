@@ -54,11 +54,17 @@ class Synchronizer
     }
 
     /**
-     * Requests a new backup. A backup in progress is continued instead.
+     * Requests a new backup. If there is one in progress, the next one follows directly.
      */
     public function start(): void
     {
-        if (null === $this->connections->get() || $this->isRunning()) {
+        if (null === $this->connections->get()) {
+            return;
+        }
+
+        if ($this->isRunning()) {
+            $this->states->write('again', [true]);
+
             return;
         }
 
@@ -66,11 +72,11 @@ class Synchronizer
     }
 
     /**
-     * Forgets the progress, but not when the last backup was made.
+     * Forgets the progress.
      */
     public function reset(): void
     {
-        foreach (['state', 'remote', 'plan'] as $name) {
+        foreach (['state', 'remote', 'plan', 'again'] as $name) {
             $this->states->delete($name);
         }
     }
@@ -470,6 +476,13 @@ class Synchronizer
 
         if ($skipped) {
             $this->log('error', 'Dropbox backup without these files: '.implode(', ', \array_slice($skipped, 0, 20)), 'ERROR');
+        }
+
+        // A new database dump was created in the meantime
+        if ($this->states->read('again')) {
+            $this->states->delete('again');
+            $this->start();
+            $this->state = $this->getStatus();
         }
     }
 

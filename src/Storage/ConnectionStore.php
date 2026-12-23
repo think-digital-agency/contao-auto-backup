@@ -33,7 +33,7 @@ class ConnectionStore
     public function isInstalled(): bool
     {
         try {
-            $this->database->fetchOne('SELECT COUNT(*) FROM tl_auto_backup');
+            $this->database->fetchOne('SELECT COUNT(*) FROM tl_tda_auto_backup');
         } catch (\Throwable $exception) {
             return false;
         }
@@ -71,7 +71,7 @@ class ConnectionStore
         }
 
         $this->remove();
-        $this->database->insert('tl_auto_backup', [
+        $this->database->insert('tl_tda_auto_backup', [
             'id' => 1,
             'tstamp' => time(),
             'appKey' => $connection->appKey,
@@ -83,7 +83,7 @@ class ConnectionStore
 
     public function remove(): void
     {
-        $this->database->executeStatement('DELETE FROM tl_auto_backup');
+        $this->database->executeStatement('DELETE FROM tl_tda_auto_backup');
     }
 
     /**
@@ -97,7 +97,7 @@ class ConnectionStore
     private function getRow(): ?array
     {
         try {
-            return $this->database->fetchAssociative('SELECT * FROM tl_auto_backup WHERE id=1') ?: null;
+            return $this->database->fetchAssociative('SELECT * FROM tl_tda_auto_backup WHERE id=1') ?: null;
         } catch (\Throwable $exception) {
             // The table does not exist before the database has been updated
             return null;
