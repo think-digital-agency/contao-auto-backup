@@ -28,5 +28,8 @@ jobs:
           extensions: gd, intl, pdo_mysql, zip
           coverage: none
       - run: composer require --no-update "contao/core-bundle:${{ matrix.contao }}"
+      # Contao 4.13 is end of life and blocked by Composer due to security advisories
+      - if: startsWith(matrix.contao, '4.13')
+        run: composer config audit.block-insecure false
       - run: composer update --no-interaction --no-progress
       - run: vendor/bin/phpunit
