@@ -12,6 +12,7 @@ services:
             - '@contao.doctrine.backup_manager'
             - '@?logger'
             - '@ThinkDigital\ContaoAutoBackup\Sync\Synchronizer'
+            - '@ThinkDigital\ContaoAutoBackup\Notification\AlertMailer'
         tags:
             - { name: contao.cronjob, interval: daily }
             - { name: monolog.logger, channel: contao }
@@ -37,6 +38,19 @@ services:
         tags:
             - { name: contao.hook, hook: getSystemMessages }
 
+    ThinkDigital\ContaoAutoBackup\Notification\AlertMailer:
+        public: true
+        arguments:
+            - '@ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore'
+            - '@ThinkDigital\ContaoAutoBackup\Storage\StateStore'
+            - '@contao.framework'
+            - '@router.request_context'
+            - '%kernel.default_locale%'
+            - '@?mailer'
+            - '@?logger'
+        tags:
+            - { name: monolog.logger, channel: contao }
+
     ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore:
         public: true
         arguments:
@@ -61,5 +75,6 @@ services:
             - '@ThinkDigital\ContaoAutoBackup\Dropbox\DropboxClient'
             - '@ThinkDigital\ContaoAutoBackup\Sync\FileScanner'
             - '@?logger'
+            - '@ThinkDigital\ContaoAutoBackup\Notification\AlertMailer'
         tags:
             - { name: monolog.logger, channel: contao }

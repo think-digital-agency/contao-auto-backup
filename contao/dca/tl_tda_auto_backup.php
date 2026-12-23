@@ -33,5 +33,11 @@ $GLOBALS['TL_DCA']['tl_tda_auto_backup'] = [
         'folder' => [
             'sql' => "varchar(255) NOT NULL default ''",
         ],
+        'email' => [
+            'sql' => 'varchar(255) NULL',
+        ],
+        'language' => [
+            'sql' => "varchar(5) NOT NULL default ''",
+        ],
     ],
 ];

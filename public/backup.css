@@ -7,6 +7,8 @@
 .auto-backup__code .tl_submit { margin: 0; }
 .auto-backup auto-backup-progress { display: block; }
 .auto-backup__help { margin-top: 8px !important; opacity: .7; }
+.auto-backup__email { margin-bottom: 18px; }
+.auto-backup__email label { display: block; margin-bottom: 6px; }
 .auto-backup summary { cursor: pointer; }
 .auto-backup dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0 0 16px; }
 .auto-backup dt { opacity: .7; }

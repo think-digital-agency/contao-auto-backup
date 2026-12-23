@@ -64,7 +64,30 @@ class ConnectionStore
         return $row && null === $this->decrypt((string) $row['token']);
     }
 
-    public function save(Connection $connection): void
+    /**
+     * Returns null if no address was entered yet and an empty string if alerts are turned off.
+     */
+    public function getAlertEmail(): ?string
+    {
+        return $this->getRow()['email'] ?? null;
+    }
+
+    public function setAlertEmail(string $email): void
+    {
+        $this->database->update('tl_tda_auto_backup', ['email' => $email], ['id' => 1]);
+    }
+
+    public function getLanguage(): string
+    {
+        return $this->getRow()['language'] ?? '';
+    }
+
+    public function getFolder(): string
+    {
+        return $this->getRow()['folder'] ?? '';
+    }
+
+    public function save(Connection $connection, ?string $email = null, string $language = ''): void
     {
         if ('' === $this->secret) {
             throw new \RuntimeException('The application secret (APP_SECRET) is empty');
@@ -78,6 +101,8 @@ class ConnectionStore
             'token' => $this->encrypt($connection->token),
             'account' => $connection->account,
             'folder' => $connection->folder,
+            'email' => $email,
+            'language' => $language,
         ]);
     }
 

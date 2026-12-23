@@ -11,12 +11,14 @@ use Contao\CoreBundle\Exception\ResponseException;
 use Contao\Date;
 use Contao\Message;
 use Contao\System;
+use Contao\Validator;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use ThinkDigital\ContaoAutoBackup\Cron\BackupCron;
 use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxClient;
 use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxException;
+use ThinkDigital\ContaoAutoBackup\Notification\AlertMailer;
 use ThinkDigital\ContaoAutoBackup\Storage\Connection;
 use ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore;
 use ThinkDigital\ContaoAutoBackup\Storage\StateStore;
@@ -37,6 +39,8 @@ class DropboxModule
 
     private StateStore $states;
 
+    private AlertMailer $alerts;
+
     private array $lang;
 
     public function __construct()
@@ -47,6 +51,7 @@ class DropboxModule
         $this->dropbox = $container->get(DropboxClient::class);
         $this->synchronizer = $container->get(Synchronizer::class);
         $this->states = $container->get(StateStore::class);
+        $this->alerts = $container->get(AlertMailer::class);
 
         System::loadLanguageFile('auto_backup');
         $this->lang = $GLOBALS['TL_LANG']['auto_backup'];
@@ -84,6 +89,7 @@ class DropboxModule
             'token' => $container->get('contao.csrf.token_manager')->getDefaultTokenValue(),
             'installed' => $this->connections->isInstalled(),
             'connection' => $connection,
+            'email' => $connection ? $this->alerts->getRecipient() : '',
             'notice' => $this->getNotice($connection, $status),
             'hasAppKey' => $this->dropbox->hasDefaultAppKey(),
             'running' => $this->synchronizer->isRunning(),
@@ -119,6 +125,8 @@ class DropboxModule
                 Message::addConfirmation($this->lang['connected_now']);
             } elseif ('start' === $action) {
                 $this->backup();
+            } elseif ('email' === $action) {
+                $this->saveEmail(trim((string) $request->request->get('email')));
             } elseif ('disconnect' === $action) {
                 $this->disconnect();
                 Message::addConfirmation($this->lang['disconnected']);
@@ -153,9 +161,12 @@ class DropboxModule
             $folder .= '_'.date('Y-m-d_H-i-s');
         }
 
-        $this->connections->save(new Connection($appKey, $token, $account, $folder));
+        $user = BackendUser::getInstance();
+
+        $this->connections->save(new Connection($appKey, $token, $account, $folder), $this->connections->getAlertEmail() ?? ($user->email ?: null), (string) $user->language);
         $this->states->write('folder', ['installation' => $installation, 'folder' => $folder]);
         $this->synchronizer->reset();
+        $this->alerts->reset();
         $this->backup();
     }
 
@@ -166,6 +177,25 @@ class DropboxModule
     {
         if (!System::getContainer()->get(BackupCron::class)->backup()) {
             Message::addError($this->lang['dump_failed']);
+        }
+    }
+
+    private function saveEmail(string $email): void
+    {
+        if ('' !== $email && !Validator::isEmail($email)) {
+            Message::addError($this->lang['email_invalid']);
+
+            return;
+        }
+
+        $this->connections->setAlertEmail($email);
+
+        if ('' === $email) {
+            Message::addInfo($this->lang['email_off']);
+        } elseif ($this->alerts->sendTest()) {
+            Message::addConfirmation(sprintf($this->lang['email_saved'], $email));
+        } else {
+            Message::addError($this->lang['email_failed']);
         }
     }
 
@@ -182,6 +212,7 @@ class DropboxModule
 
         $this->connections->remove();
         $this->synchronizer->reset();
+        $this->alerts->reset();
     }
 
     private function getProgress(array $status): array

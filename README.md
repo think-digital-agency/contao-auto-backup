@@ -64,7 +64,10 @@ Mehrere Websites passen in ein Konto, jede bekommt einen Ordner mit ihrer Domain
   läuft in kurzen Schritten und macht nach einer Unterbrechung weiter.
 - **Jetzt sichern:** Der Knopf im Backend sichert sofort, auch die Datenbank mit
   allen Änderungen seit dem letzten Dump.
-- **Kontrolle:** Fehler stehen im System-Log und auf der Startseite des Backends.
+- **Kontrolle:** Scheitert ein Backup, bekommst du eine E-Mail und eine zweite,
+  sobald es wieder läuft. Die Adresse steht unter **System → Auto Backup**, ohne
+  Dropbox gilt die des Systemadministrators aus den Contao-Einstellungen. Fehler
+  stehen außerdem im System-Log und auf der Startseite des Backends.
 
 ### Sicherheit
 

@@ -1,8 +1,9 @@
 # Changelog
 
-## 1.1.0 (in Arbeit)
+## 1.1.0
 
 - Neu: Dropbox-Backup für Datenbank und Dateien, im Backend mit wenigen Klicks verbunden
+- Neu: E-Mail, wenn ein Backup scheitert, und sobald es wieder läuft
 
 ## 1.0.0
 

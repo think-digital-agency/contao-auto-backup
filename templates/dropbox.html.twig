@@ -19,6 +19,15 @@
                 <dt>{{ lang.account }}</dt><dd>{{ connection.account }}</dd>
                 <dt>{{ lang.folder }}</dt><dd>{{ lang.folder_value|format(connection.folder) }}</dd>
             </dl>
+            <form method="post" class="auto-backup__email">
+                <input type="hidden" name="REQUEST_TOKEN" value="{{ token }}">
+                <label for="auto-backup-email">{{ lang.email }}</label>
+                <div class="auto-backup__code">
+                    <input type="email" class="tl_text" id="auto-backup-email" name="email" value="{{ email }}" maxlength="255">
+                    <button class="tl_submit" name="action" value="email">{{ lang.email_save }}</button>
+                </div>
+                <p class="auto-backup__help">{{ lang.email_help }}</p>
+            </form>
             {% if skipped and not running %}
                 <p>{{ lang.skipped }}</p>
                 <ul class="auto-backup__skipped">{% for file in skipped|slice(0, 50) %}<li>{{ file }}</li>{% endfor %}</ul>

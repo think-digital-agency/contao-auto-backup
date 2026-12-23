@@ -7,6 +7,7 @@ namespace ThinkDigital\ContaoAutoBackup\Cron;
 use Contao\CoreBundle\Doctrine\Backup\BackupManager;
 use Contao\CoreBundle\Monolog\ContaoContext;
 use Psr\Log\LoggerInterface;
+use ThinkDigital\ContaoAutoBackup\Notification\AlertMailer;
 use ThinkDigital\ContaoAutoBackup\Sync\Synchronizer;
 
 /**
@@ -21,11 +22,14 @@ class BackupCron
 
     private ?Synchronizer $synchronizer;
 
-    public function __construct(BackupManager $backupManager, ?LoggerInterface $logger = null, ?Synchronizer $synchronizer = null)
+    private ?AlertMailer $alerts;
+
+    public function __construct(BackupManager $backupManager, ?LoggerInterface $logger = null, ?Synchronizer $synchronizer = null, ?AlertMailer $alerts = null)
     {
         $this->backupManager = $backupManager;
         $this->synchronizer = $synchronizer;
         $this->logger = $logger;
+        $this->alerts = $alerts;
     }
 
     public function __invoke(): void
@@ -53,12 +57,22 @@ class BackupCron
         } catch (\Throwable $exception) {
             // Do not rethrow, other cron jobs must not be affected
             $this->log('error', 'Database backup failed: '.$exception->getMessage(), 'ERROR');
+
+            if (null !== $this->alerts) {
+                $this->alerts->report(AlertMailer::DATABASE, $exception->getMessage());
+            }
+
             $this->startSync();
 
             return false;
         }
 
         $this->log('info', 'Database backup created: '.$config->getBackup()->getFilename(), 'CRON');
+
+        if (null !== $this->alerts) {
+            $this->alerts->resolve(AlertMailer::DATABASE);
+        }
+
         $this->startSync();
 
         return true;

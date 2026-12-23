@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 use ThinkDigital\ContaoAutoBackup\Dropbox\ContentHash;
 use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxClient;
 use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxException;
+use ThinkDigital\ContaoAutoBackup\Notification\AlertMailer;
 use ThinkDigital\ContaoAutoBackup\Storage\Connection;
 use ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore;
 use ThinkDigital\ContaoAutoBackup\Storage\StateStore;
@@ -43,17 +44,20 @@ class Synchronizer
 
     private ?LoggerInterface $logger;
 
+    private ?AlertMailer $alerts;
+
     private float $deadline = 0;
 
     private array $state = [];
 
-    public function __construct(ConnectionStore $connections, StateStore $states, DropboxClient $dropbox, FileScanner $scanner, ?LoggerInterface $logger = null)
+    public function __construct(ConnectionStore $connections, StateStore $states, DropboxClient $dropbox, FileScanner $scanner, ?LoggerInterface $logger = null, ?AlertMailer $alerts = null)
     {
         $this->connections = $connections;
         $this->states = $states;
         $this->dropbox = $dropbox;
         $this->scanner = $scanner;
         $this->logger = $logger;
+        $this->alerts = $alerts;
     }
 
     /**
@@ -62,6 +66,10 @@ class Synchronizer
     public function start(): void
     {
         if (null === $this->connections->get()) {
+            if (null !== $this->alerts && $this->connections->isForeign()) {
+                $this->alerts->report(AlertMailer::PAUSED, '');
+            }
+
             return;
         }
 
@@ -491,6 +499,10 @@ class Synchronizer
             $this->log('error', 'Dropbox backup without these files: '.implode(', ', \array_slice($skipped, 0, 20)), 'ERROR');
         }
 
+        if (null !== $this->alerts) {
+            $this->alerts->resolve(AlertMailer::DROPBOX);
+        }
+
         // A new database dump was created in the meantime
         if ($this->states->read('again')) {
             $this->states->delete('again');
@@ -524,6 +536,10 @@ class Synchronizer
         }
 
         $this->log('error', 'Dropbox backup failed: '.$message, 'ERROR');
+
+        if (null !== $this->alerts) {
+            $this->alerts->report(AlertMailer::DROPBOX, $message, $type);
+        }
     }
 
     /**
