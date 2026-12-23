@@ -7,6 +7,7 @@ namespace ThinkDigital\ContaoAutoBackup\Cron;
 use Contao\CoreBundle\Doctrine\Backup\BackupManager;
 use Contao\CoreBundle\Monolog\ContaoContext;
 use Psr\Log\LoggerInterface;
+use ThinkDigital\ContaoAutoBackup\Sync\Synchronizer;
 
 /**
  * Creates the backup within the running process. Starting a separate console
@@ -18,9 +19,12 @@ class BackupCron
 
     private ?LoggerInterface $logger;
 
-    public function __construct(BackupManager $backupManager, ?LoggerInterface $logger = null)
+    private ?Synchronizer $synchronizer;
+
+    public function __construct(BackupManager $backupManager, ?LoggerInterface $logger = null, ?Synchronizer $synchronizer = null)
     {
         $this->backupManager = $backupManager;
+        $this->synchronizer = $synchronizer;
         $this->logger = $logger;
     }
 
@@ -39,11 +43,29 @@ class BackupCron
         } catch (\Throwable $exception) {
             // Do not rethrow, other cron jobs must not be affected
             $this->log('error', 'Database backup failed: '.$exception->getMessage(), 'ERROR');
+            $this->startSync();
 
             return;
         }
 
         $this->log('info', 'Database backup created: '.$config->getBackup()->getFilename(), 'CRON');
+        $this->startSync();
+    }
+
+    /**
+     * Only takes effect if a Dropbox is connected.
+     */
+    private function startSync(): void
+    {
+        if (null === $this->synchronizer) {
+            return;
+        }
+
+        try {
+            $this->synchronizer->start();
+        } catch (\Throwable $exception) {
+            $this->log('error', 'Dropbox backup failed: '.$exception->getMessage(), 'ERROR');
+        }
     }
 
     private function log(string $level, string $message, string $action): void

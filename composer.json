@@ -1,14 +1,15 @@
 {
     "name": "think-digital-agency/contao-auto-backup",
     "type": "contao-bundle",
-    "description": "Contao Auto Backup — creates a daily database backup without any configuration, server cron job or external PHP process. Contao 4.13, 5 and 6.",
+    "description": "Contao Auto Backup — creates a daily database backup without any configuration and optionally saves it together with all files to your Dropbox. No server cron job, no external PHP process. Contao 4.13, 5 and 6.",
     "keywords": [
         "contao",
         "contao-bundle",
         "contao-extension",
         "backup",
         "database",
-        "cron"
+        "cron",
+        "dropbox"
     ],
     "homepage": "https://github.com/think-digital-agency/contao-auto-backup",
     "license": "LGPL-3.0-or-later",
@@ -20,8 +21,14 @@
     ],
     "require": {
         "php": "^7.4 || ^8.0",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-openssl": "*",
         "contao/core-bundle": "^4.13 || ^5.0 || ^6.0",
-        "psr/log": "^1.0 || ^2.0 || ^3.0"
+        "doctrine/dbal": "^3.3 || ^4.0",
+        "psr/log": "^1.0 || ^2.0 || ^3.0",
+        "symfony/http-client": "^5.4 || ^6.0 || ^7.0 || ^8.0",
+        "symfony/http-client-contracts": "^2.4 || ^3.0"
     },
     "require-dev": {
         "contao/manager-plugin": "^2.0",

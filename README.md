@@ -6,7 +6,8 @@
 
 **[English]** Creates a daily database backup using Contao's built-in backup
 manager. Install it and you are done: no configuration, no server cron job, no
-external PHP process. Contao 4.13, 5 and 6.
+external PHP process. Optionally saves the database and all files to your
+Dropbox. Contao 4.13, 5 and 6.
 
 ```bash
 composer require think-digital-agency/contao-auto-backup
@@ -37,8 +38,40 @@ deshalb funktioniert es auch auf Hostings, die das nicht erlauben.
   beim nächsten Aufruf, der nicht aus dem Cache bedient wird.
 - **Sehr große Datenbanken:** Das Backup läuft innerhalb eines Webaufrufs. Bricht
   der Server diesen vorher ab, hilft ein echter Cronjob mit `contao:cron`.
-- **Kein externes Backup:** Die Dateien liegen auf demselben Server wie die
-  Website und sollten zusätzlich woanders gesichert werden.
+- **Gleicher Server:** Die Dumps liegen auf demselben Server wie die Website.
+  Mit dem Dropbox-Backup sind sie zusätzlich außerhalb gesichert.
+
+## Dropbox-Backup (optional)
+
+Sichert nach jedem Datenbank-Backup auch die Dateien in deine Dropbox.
+
+1. Im Backend **System → Dropbox-Backup** öffnen
+2. **Dropbox öffnen** anklicken und den Zugriff erlauben
+3. Den angezeigten Code einfügen, **Verbinden und Backup starten**
+
+- **Umfang:** `files/`, `templates/`, `contao/`, `src/`, `config/`,
+  `system/config/`, `var/backups/`, `composer.json`, `composer.lock`, `.env` und
+  `.env.local`. Alles andere stellt Contao selbst wieder her.
+- **Ablage:** `aktuell/` enthält den letzten Stand. Ersetzte und gelöschte
+  Dateien liegen 180 Tage in `archiv/<Zeit>/`, von den Dumps einer pro Monat.
+- **Ablauf:** Das erste Backup lädt alles hoch, danach nur noch Änderungen. Es
+  läuft in kurzen Schritten und macht nach einer Unterbrechung weiter.
+- **Kontrolle:** Fehler stehen im System-Log und auf der Startseite des Backends.
+
+### Sicherheit
+
+- Nur Administratoren können die Dropbox verbinden.
+- Der Zugriff ist auf den Ordner der App beschränkt. Inhalte herunterladen darf
+  die Erweiterung nicht.
+- Der Zugangsschlüssel liegt verschlüsselt in der Datenbank und gilt nur für diese
+  Installation. Eine Kopie der Website pausiert das Backup, bis du sie neu
+  verbindest.
+- **Mehrere Websites in einer Dropbox:** Wer eine davon vollständig übernimmt,
+  könnte auch an die Backups der anderen gelangen. Bei besonders sensiblen
+  Websites hilft eine eigene Dropbox-App: auf
+  [dropbox.com/developers/apps](https://www.dropbox.com/developers/apps) mit
+  „App folder“ anlegen, `files.metadata.read` und `files.content.write`
+  aktivieren und den App key beim Verbinden unter „Eigene Dropbox-App“ eintragen.
 
 ## Einstellungen (optional)
 

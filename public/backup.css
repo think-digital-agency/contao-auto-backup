@@ -1,0 +1,19 @@
+.auto-backup .tl_tbox { padding: 18px 15px; }
+.auto-backup p { margin: 0 0 10px; }
+.auto-backup ol { margin: 18px 0; padding-left: 20px; }
+.auto-backup ol li { margin-bottom: 22px; padding-left: 4px; list-style: decimal; }
+.auto-backup .tl_text { width: 100%; max-width: 420px; margin: 0; }
+.auto-backup__code { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.auto-backup__code .tl_submit { margin: 0; }
+.auto-backup__help { margin-top: 8px !important; opacity: .7; }
+.auto-backup summary { cursor: pointer; }
+.auto-backup dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 16px 0; }
+.auto-backup dt { opacity: .7; }
+.auto-backup dd { margin: 0; overflow-wrap: anywhere; }
+.auto-backup progress { display: block; width: 100%; height: 10px; margin-bottom: 8px; border: 0; border-radius: 5px; overflow: hidden; background: rgba(127, 127, 127, .25); -webkit-appearance: none; appearance: none; }
+.auto-backup progress::-webkit-progress-bar { background: transparent; }
+.auto-backup progress::-webkit-progress-value { background: #f47c00; transition: width .3s; }
+.auto-backup progress::-moz-progress-bar { background: #f47c00; }
+.auto-backup__skipped { margin: 0 0 16px; padding-left: 20px; overflow-wrap: anywhere; }
+.auto-backup__skipped li { list-style: disc; }
+.auto-backup__actions { display: flex; flex-wrap: wrap; gap: 8px; }

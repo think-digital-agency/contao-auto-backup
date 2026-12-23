@@ -1,0 +1,65 @@
+<div id="tl_buttons"></div>
+{{ messages|raw }}
+<div class="tl_formbody_edit auto-backup">
+    <div class="tl_tbox cf">
+        {% if not installed %}
+            <p class="tl_error">{{ lang.update_database }}</p>
+        {% elseif connection %}
+            {% if error %}<p class="tl_error">{{ error }}</p>{% endif %}
+            {% if running %}
+                <auto-backup-progress data-token="{{ token }}">
+                    <progress max="100" value="{{ progress.percent }}" aria-label="{{ lang.headline }}"></progress>
+                    <p data-text aria-live="polite">{{ progress.text }}</p>
+                </auto-backup-progress>
+                <p class="auto-backup__help">{{ lang.close_hint }}</p>
+            {% endif %}
+            <dl>
+                <dt>{{ lang.last }}</dt><dd>{{ last ?: lang.never }}</dd>
+                <dt>{{ lang.account }}</dt><dd>{{ connection.account }}</dd>
+                <dt>{{ lang.folder }}</dt><dd>{{ lang.folder_value|format(connection.folder) }}</dd>
+            </dl>
+            {% if skipped and not running %}
+                <p class="tl_info">{{ lang.skipped }}</p>
+                <ul class="auto-backup__skipped">{% for file in skipped|slice(0, 50) %}<li>{{ file }}</li>{% endfor %}</ul>
+            {% endif %}
+            <div class="auto-backup__actions">
+                {% if not running %}
+                    <form method="post">
+                        <input type="hidden" name="REQUEST_TOKEN" value="{{ token }}">
+                        <button class="tl_submit" name="action" value="start">{{ lang.start }}</button>
+                    </form>
+                {% endif %}
+                <form method="post" data-turbo-confirm="{{ lang.disconnect_confirm }}">
+                    <input type="hidden" name="REQUEST_TOKEN" value="{{ token }}">
+                    <button class="tl_submit" name="action" value="disconnect">{{ lang.disconnect }}</button>
+                </form>
+            </div>
+        {% else %}
+            {% if foreign %}<p class="tl_error">{{ lang.foreign }}</p>{% endif %}
+            <p>{{ lang.intro }}</p>
+            <form method="post" id="auto-backup-connect" data-turbo="false">
+                <input type="hidden" name="REQUEST_TOKEN" value="{{ token }}">
+                <ol>
+                    <li>
+                        <p>{{ lang.step1 }}</p>
+                        <button class="tl_submit" name="action" value="authorize" formtarget="_blank" formnovalidate>{{ lang.step1_button }}</button>
+                        <p class="auto-backup__help">{{ lang.scope }}</p>
+                    </li>
+                    <li>
+                        <p><label for="auto-backup-code">{{ lang.step2 }}</label></p>
+                        <div class="auto-backup__code">
+                            <input type="text" class="tl_text" id="auto-backup-code" name="code" required autocomplete="off" spellcheck="false" placeholder="{{ lang.code }}">
+                            <button class="tl_submit" name="action" value="connect">{{ lang.connect }}</button>
+                        </div>
+                    </li>
+                </ol>
+                <details{% if not hasAppKey %} open{% endif %}>
+                    <summary>{{ lang.own_app }}</summary>
+                    <p class="auto-backup__help">{{ lang.own_app_help }}</p>
+                    <label for="auto-backup-key">{{ lang.app_key }}</label>
+                    <input type="text" class="tl_text" id="auto-backup-key" name="app_key" maxlength="64" autocomplete="off" spellcheck="false">
+                </details>
+            </form>
+        {% endif %}
+    </div>
+</div>

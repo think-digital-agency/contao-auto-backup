@@ -1,8 +1,63 @@
+parameters:
+    # The app key is public. The app secret is not needed and must never be added here.
+    contao_auto_backup.dropbox.app_key: ''
+    contao_auto_backup.dropbox.web_url: 'https://www.dropbox.com'
+    contao_auto_backup.dropbox.api_url: 'https://api.dropboxapi.com'
+    contao_auto_backup.dropbox.content_url: 'https://content.dropboxapi.com'
+
 services:
     ThinkDigital\ContaoAutoBackup\Cron\BackupCron:
         arguments:
             - '@contao.doctrine.backup_manager'
             - '@?logger'
+            - '@ThinkDigital\ContaoAutoBackup\Sync\Synchronizer'
         tags:
             - { name: contao.cronjob, interval: daily }
+            - { name: monolog.logger, channel: contao }
+
+    ThinkDigital\ContaoAutoBackup\Cron\DropboxCron:
+        arguments:
+            - '@ThinkDigital\ContaoAutoBackup\Sync\Synchronizer'
+        tags:
+            - { name: contao.cronjob, interval: minutely }
+
+    ThinkDigital\ContaoAutoBackup\Dropbox\DropboxClient:
+        public: true
+        arguments:
+            - '%contao_auto_backup.dropbox.app_key%'
+            - '%contao_auto_backup.dropbox.web_url%'
+            - '%contao_auto_backup.dropbox.api_url%'
+            - '%contao_auto_backup.dropbox.content_url%'
+
+    ThinkDigital\ContaoAutoBackup\EventListener\SystemMessagesListener:
+        arguments:
+            - '@ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore'
+            - '@ThinkDigital\ContaoAutoBackup\Sync\Synchronizer'
+        tags:
+            - { name: contao.hook, hook: getSystemMessages }
+
+    ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore:
+        public: true
+        arguments:
+            - '@database_connection'
+            - '%kernel.secret%'
+            - '%kernel.project_dir%'
+
+    ThinkDigital\ContaoAutoBackup\Storage\StateStore:
+        arguments:
+            - '%kernel.project_dir%'
+
+    ThinkDigital\ContaoAutoBackup\Sync\FileScanner:
+        arguments:
+            - '%kernel.project_dir%'
+
+    ThinkDigital\ContaoAutoBackup\Sync\Synchronizer:
+        public: true
+        arguments:
+            - '@ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore'
+            - '@ThinkDigital\ContaoAutoBackup\Storage\StateStore'
+            - '@ThinkDigital\ContaoAutoBackup\Dropbox\DropboxClient'
+            - '@ThinkDigital\ContaoAutoBackup\Sync\FileScanner'
+            - '@?logger'
+        tags:
             - { name: monolog.logger, channel: contao }
