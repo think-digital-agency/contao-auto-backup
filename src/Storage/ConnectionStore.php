@@ -86,6 +86,14 @@ class ConnectionStore
         $this->database->executeStatement('DELETE FROM tl_auto_backup');
     }
 
+    /**
+     * Differs for every copy of the website.
+     */
+    public function getInstallationId(): string
+    {
+        return hash('sha256', $this->projectDir);
+    }
+
     private function getRow(): ?array
     {
         try {

@@ -43,10 +43,13 @@ deshalb funktioniert es auch auf Hostings, die das nicht erlauben.
 
 ## Dropbox-Backup (optional)
 
-Sichert nach jedem Datenbank-Backup auch die Dateien in deine Dropbox.
+Sichert nach jedem Datenbank-Backup auch die Dateien in deine Dropbox. Jeder
+meldet sich mit seinem eigenen Dropbox-Konto an, die Backups landen nur dort.
+Weder der Hersteller der Erweiterung noch andere Nutzer haben Zugriff darauf.
+Mehrere Websites passen in ein Konto, jede bekommt einen Ordner mit ihrer Domain.
 
-1. Im Backend **System → Dropbox-Backup** öffnen
-2. **Dropbox öffnen** anklicken und den Zugriff erlauben
+1. Im Backend **System → Auto Backup** öffnen
+2. **Dropbox öffnen** anklicken, mit dem eigenen Konto anmelden und erlauben
 3. Den angezeigten Code einfügen, **Verbinden und Backup starten**
 
 - **Umfang:** `files/`, `templates/`, `contao/`, `src/`, `config/`,
@@ -54,6 +57,9 @@ Sichert nach jedem Datenbank-Backup auch die Dateien in deine Dropbox.
   `.env.local`. Alles andere stellt Contao selbst wieder her.
 - **Ablage:** `aktuell/` enthält den letzten Stand. Ersetzte und gelöschte
   Dateien liegen 180 Tage in `archiv/<Zeit>/`, von den Dumps einer pro Monat.
+- **Ordner:** heißt wie die Domain, z. B. `kunde.de/`. Gibt es ihn schon von einer
+  anderen Installation, kommen Datum und Uhrzeit dazu, z. B.
+  `kunde.de_2026-12-23_16-08-00/`. Überschrieben wird nichts.
 - **Ablauf:** Das erste Backup lädt alles hoch, danach nur noch Änderungen. Es
   läuft in kurzen Schritten und macht nach einer Unterbrechung weiter.
 - **Kontrolle:** Fehler stehen im System-Log und auf der Startseite des Backends.

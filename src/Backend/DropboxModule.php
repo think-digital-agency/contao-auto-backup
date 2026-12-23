@@ -18,10 +18,11 @@ use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxClient;
 use ThinkDigital\ContaoAutoBackup\Dropbox\DropboxException;
 use ThinkDigital\ContaoAutoBackup\Storage\Connection;
 use ThinkDigital\ContaoAutoBackup\Storage\ConnectionStore;
+use ThinkDigital\ContaoAutoBackup\Storage\StateStore;
 use ThinkDigital\ContaoAutoBackup\Sync\Synchronizer;
 
 /**
- * Back end page "Dropbox backup".
+ * Back end page "Auto Backup".
  */
 class DropboxModule
 {
@@ -33,6 +34,8 @@ class DropboxModule
 
     private Synchronizer $synchronizer;
 
+    private StateStore $states;
+
     private array $lang;
 
     public function __construct()
@@ -42,6 +45,7 @@ class DropboxModule
         $this->connections = $container->get(ConnectionStore::class);
         $this->dropbox = $container->get(DropboxClient::class);
         $this->synchronizer = $container->get(Synchronizer::class);
+        $this->states = $container->get(StateStore::class);
 
         System::loadLanguageFile('auto_backup');
         $this->lang = $GLOBALS['TL_LANG']['auto_backup'];
@@ -135,15 +139,22 @@ class DropboxModule
     private function connect(Request $request, string $appKey, string $code, string $verifier): void
     {
         $token = $this->dropbox->redeemCode($appKey, $code, $verifier);
-        $host = (string) preg_replace('/[^a-z0-9.-]+/', '-', preg_replace('/^www\./', '', strtolower($request->getHost())));
-        $folder = $host;
+        $account = $this->dropbox->getAccountLabel();
+        $folder = $domain = (string) preg_replace('/[^a-z0-9.-]+/', '-', preg_replace('/^www\./', '', strtolower($request->getHost())));
 
-        // Never write into the folder of another installation
-        for ($i = 2; $this->dropbox->exists('/'.$folder); ++$i) {
-            $folder = $host.'-'.$i;
+        // Continue the previous backup if the same installation is connected again
+        $installation = [$this->connections->getInstallationId(), $domain, $account, $appKey];
+        $previous = $this->states->read('folder');
+
+        if ($installation === ($previous['installation'] ?? null)) {
+            $folder = $previous['folder'];
+        } elseif ($this->dropbox->exists('/'.$folder)) {
+            // Never write into the folder of another installation
+            $folder .= '_'.date('Y-m-d_H-i-s');
         }
 
-        $this->connections->save(new Connection($appKey, $token, $this->dropbox->getAccountLabel(), $folder));
+        $this->connections->save(new Connection($appKey, $token, $account, $folder));
+        $this->states->write('folder', ['installation' => $installation, 'folder' => $folder]);
         $this->synchronizer->reset();
         $this->synchronizer->start();
     }

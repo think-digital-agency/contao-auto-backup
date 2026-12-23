@@ -44,6 +44,7 @@ services:
             - '%kernel.project_dir%'
 
     ThinkDigital\ContaoAutoBackup\Storage\StateStore:
+        public: true
         arguments:
             - '%kernel.project_dir%'
 
