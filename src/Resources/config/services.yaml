@@ -1,6 +1,6 @@
 parameters:
     # The app key is public. The app secret is not needed and must never be added here.
-    contao_auto_backup.dropbox.app_key: ''
+    contao_auto_backup.dropbox.app_key: 'cxy08oqxdmm96u7'
     contao_auto_backup.dropbox.web_url: 'https://www.dropbox.com'
     contao_auto_backup.dropbox.api_url: 'https://api.dropboxapi.com'
     contao_auto_backup.dropbox.content_url: 'https://content.dropboxapi.com'
