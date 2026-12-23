@@ -1,0 +1,8 @@
+services:
+    ThinkDigital\ContaoAutoBackup\Cron\BackupCron:
+        arguments:
+            - '@contao.doctrine.backup_manager'
+            - '@?logger'
+        tags:
+            - { name: contao.cronjob, interval: daily }
+            - { name: monolog.logger, channel: contao }

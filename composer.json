@@ -1,0 +1,56 @@
+{
+    "name": "think-digital-agency/contao-auto-backup",
+    "type": "contao-bundle",
+    "description": "Contao Auto Backup — creates a daily database backup without any configuration, server cron job or external PHP process. Contao 4.13, 5 and 6.",
+    "keywords": [
+        "contao",
+        "contao-bundle",
+        "contao-extension",
+        "backup",
+        "database",
+        "cron"
+    ],
+    "homepage": "https://github.com/think-digital-agency/contao-auto-backup",
+    "license": "LGPL-3.0-or-later",
+    "authors": [
+        {
+            "name": "Think Digital Agency",
+            "homepage": "https://think-digital.agency"
+        }
+    ],
+    "require": {
+        "php": "^7.4 || ^8.0",
+        "contao/core-bundle": "^4.13 || ^5.0 || ^6.0",
+        "psr/log": "^1.0 || ^2.0 || ^3.0"
+    },
+    "require-dev": {
+        "contao/manager-plugin": "^2.0",
+        "phpunit/phpunit": "^9.6 || ^10.5 || ^11.5"
+    },
+    "conflict": {
+        "contao/manager-plugin": "<2.0 || >=3.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "ThinkDigital\\ContaoAutoBackup\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "ThinkDigital\\ContaoAutoBackup\\Tests\\": "tests/"
+        }
+    },
+    "config": {
+        "allow-plugins": {
+            "contao-components/installer": true,
+            "contao/manager-plugin": true,
+            "php-http/discovery": false
+        }
+    },
+    "extra": {
+        "contao-manager-plugin": "ThinkDigital\\ContaoAutoBackup\\ContaoManager\\Plugin"
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}
